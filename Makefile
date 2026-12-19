@@ -1,11 +1,11 @@
 .PHONY: up down test test-race
 
 up:
-	docker-compose up -d --wait
+	docker compose up -d --wait
 
 # we use -v for docker compose down to remove volumes as well, so that we can start with a clean slate
 down: 
-	docker-compose down -v 
+	docker compose down -v 
 
 # this is called pattern rule in makefile
 # % is the wildcard in makefile, it matches any target name, for example, if you run `make run-server` or `make run-client`, % here represents `server` or `client` respectively.

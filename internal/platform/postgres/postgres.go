@@ -27,6 +27,7 @@ func Open(ctx context.Context, url, service string) (*pgxpool.Pool, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Ping the database to check if it's reachable. If not, close the pool and return an error
 	if err := pool.Ping(ctx); err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("postgres: %w", err)

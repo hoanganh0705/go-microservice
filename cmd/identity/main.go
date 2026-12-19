@@ -15,7 +15,7 @@ import (
 
 func main() {
 	if err := run(); err != nil { 
-		fmt.Fprintln(os.Stderr, "identity:", err)
+		fmt.Fprintln(os.Stderr, "identity:", err)// write the error to stderr, so it shows up in the container's terminal, and in the pod's logs when running in Kubernetes
 		os.Exit(1)
 	}
 }
@@ -27,6 +27,7 @@ func run() error {
 	}
 	log := logs.New(os.Stdout, cfg.Service, cfg.LogLevel)
 
+	// the context is used to signal the server and the database connection pool to shut down gracefully when the process receives an interrupt signal (Ctrl+C) or a termination signal (SIGTERM)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
