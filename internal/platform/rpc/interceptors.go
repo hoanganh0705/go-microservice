@@ -13,12 +13,22 @@ import (
 	"connectrpc.com/connect"
 )
 
+// unlike normal middleware, interceptors are used to wrap rpc invocations or rpc handling. In this file, instead of putting request ID, logging, and error handling in every rpc method, we put those responsibilities in interceptors. This makes the code cleaner and easier to maintain. Interceptors can be used on both the client and server side, allowing for consistent behavior across the entire system.
+
 // requestID makes sure a call has an ID, on both sides. It comes from the caller's
 // header, else from the context, else it's new.
+
+// unary means one request, one response. ConnectRPC also supports streaming, which is more complex and not needed for Pulse.
+// this function just modify the request header to include the request ID, and then call the next function in the chain. It also adds the request ID to the context, so that it can be accessed later in the call chain.
+// this is called function wrapping, and it's a common pattern in Go for adding functionality to existing functions without modifying them directly.
+
+// the outer function creates and returns an interceptor function, which is the inner function. The inner function takes the next function in the chain as an argument, and returns a new function that wraps the next function. This allows us to add functionality before and after the next function is called, without modifying the next function directly.
 func requestID() connect.UnaryInterceptorFunc {
+	// this is the interceptor function that will be called for each unary RPC call. It takes the next function in the chain as an argument, and returns a new function that wraps the next function.
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
+		// this is actually the function that will be called for each unary RPC call. It takes the context and request as arguments, and returns the response and error.
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			id := cmp.Or(req.Header().Get(HeaderRequestId), RequestId(ctx))
+			id := cmp.Or(req.Header().Get(HeaderRequestId), RequestId(ctx))//cmp.Or returns the first non-empty string from its arguments. In this case, it checks the request header for the request ID, and if it's not present, it checks the context for the request ID. If neither is present, it will return an empty string.
 			if id == "" {
 				id = NewRequestId()
 			}
@@ -42,7 +52,7 @@ func logging(log *slog.Logger) connect.UnaryInterceptorFunc {
 				"ms", time.Since(start).Milliseconds(),
 				"request_id", RequestId(ctx),
 			}
-			server := !req.Spec().IsClient
+			server := !req.Spec().IsClient// we can tell if this is a server or client call by checking the request spec. If it's not a client call, then it's a server call. We can do this because connectrpc uses the same request spec for both client and server calls, and it sets the IsClient field to true for client calls and false for server calls.
 			switch {
 			case failed:
 				log.ErrorContext(ctx, "rpc failed", append(attrs, "err", err.Error())...)
