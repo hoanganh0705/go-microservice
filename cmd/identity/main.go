@@ -7,9 +7,12 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1/identityv1connect"
+	"github.com/hoanganh0705/go-microservice/internal/identity"
 	"github.com/hoanganh0705/go-microservice/internal/platform/config"
 	"github.com/hoanganh0705/go-microservice/internal/platform/logs"
 	"github.com/hoanganh0705/go-microservice/internal/platform/postgres"
+	"github.com/hoanganh0705/go-microservice/internal/platform/rpc"
 	"github.com/hoanganh0705/go-microservice/internal/platform/server"
 )
 
@@ -21,7 +24,7 @@ func main() {
 }
 
 func run() error {
-	cfg, err := config.Load("identity", ":8081", os.Getenv)
+	cfg, err := config.Load("identity", ":8081", os.Getenv, config.Database)
 	if err != nil {
 		return err
 	}
@@ -39,5 +42,7 @@ func run() error {
 
 	srv := server.New(log)
 	srv.AddCheck("postgres", db.Ping)
+	orgs := identity.NewHandler(identity.NewMemoryStore())
+	srv.Handle(identityv1connect.NewOrganizationServiceHandler(orgs, rpc.HandlerOptions(log)))
 	return srv.Run(ctx, cfg.HTTPAddr, cfg.ShutdownTimeout)
 }

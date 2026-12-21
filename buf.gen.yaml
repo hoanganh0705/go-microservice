@@ -1,0 +1,18 @@
+# this file tells buf to generate code for the Go programming language using the protoc-gen-go and protoc-connect-go plugins.
+version: v2
+clean: true # this tells buf to delete any previously generated code before generating new code.
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix # this tells buf to use the specified Go package prefix when generating code for the Go programming language.
+      value: github.com/hoanganh0705/go-microservice/gen
+plugins:
+  - local: protoc-gen-go
+    out: gen
+    opt:
+      - paths=source_relative
+  - local: protoc-gen-connect-go
+    out: gen
+    opt:
+      - paths=source_relative
+      - simple
