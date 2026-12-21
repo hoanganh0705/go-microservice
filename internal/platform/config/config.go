@@ -23,6 +23,7 @@ type Config struct {
 // A Need is something a service can't start without in prod.
 type Need int
 
+// iota is a special identifier used in constant declarations to create a sequence of related values. Each time iota is used in a new constant declaration, it resets to 0 and increments by 1 for each subsequent constant in that block. In this case, it is used to define the Need constants, where Database is assigned the value 0 and Identity is assigned the value 1.
 const (
 	Database Need = iota // its own Postgres database
 	Identity             // the identity service
@@ -30,6 +31,7 @@ const (
 
 // Load reads one service's config through getenv. On a laptop everything has a default,
 // and in prod what the service needs must be set.
+// needs here is a variadic parameter that allows to pass zero or more Need values to the Load function. It is used to specify which dependencies are required for the service to start in production. If a required dependency is not set in the environment, Load will return an error. Inside load function needs behaves like a slice of Need values, allowing the function to iterate over them and check if the necessary dependencies are provided in the environment variables.
 func Load(service, addr string, getenv func(string) string, needs ...Need) (Config, error) {
 	c := Config{
 		Service:     service,
