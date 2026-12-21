@@ -236,8 +236,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // Run serves on addr until ctx is done. Then it stops taking new requests and give the ones in flight up to grace to finish
 func (s *Server) Run(ctx context.Context, addr string, grace time.Duration) error {
 	// we create a new http.Server instance and configure it with the desired timeouts and error logging. The Handler field is set to our Server instance (s), which means that all incoming requests will be handled by our Server's ServeHTTP method. The ReadHeaderTimeout, ReadTimeout, WriteTimeout, and IdleTimeout fields are set to appropriate values to ensure that the server can handle requests efficiently and gracefully. The ErrorLog field is set to a new logger that logs warnings using our existing slog.Logger instance.
+  // HTTP/1.1 and HTTP/2 without TLS, on one port
+  protocols := new(http.Protocols)
+  protocols.SetHTTP1(true)
+  protocols.SetUnencryptedHTTP2(true)
   srv := &http.Server{
 		Handler:	          s, 
+    Protocols:         protocols,
 		ReadHeaderTimeout:  5 * time.Second,
 		ReadTimeout:        10 * time.Second,
 		WriteTimeout:       30 * time.Second,
