@@ -17,8 +17,8 @@ import (
 )
 
 func main() {
-	if err := run(); err != nil { 
-		fmt.Fprintln(os.Stderr, "identity:", err)// write the error to stderr, so it shows up in the container's terminal, and in the pod's logs when running in Kubernetes
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "identity:", err) // write the error to stderr, so it shows up in the container's terminal, and in the pod's logs when running in Kubernetes
 		os.Exit(1)
 	}
 }
@@ -42,7 +42,10 @@ func run() error {
 
 	srv := server.New(log)
 	srv.AddCheck("postgres", db.Ping)
-	orgs := identity.NewHandler(identity.NewMemoryStore())
+	store := identity.NewPostgresStore(db)
+	orgs := identity.NewHandler(store)
 	srv.Handle(identityv1connect.NewOrganizationServiceHandler(orgs, rpc.HandlerOptions(log)))
+	members := identity.NewMemberHandler(store)
+	srv.Handle(identityv1connect.NewMemberServiceHandler(members, rpc.HandlerOptions(log)))
 	return srv.Run(ctx, cfg.HTTPAddr, cfg.ShutdownTimeout)
 }
