@@ -17,6 +17,8 @@ type Config struct {
 	DatabaseURL     string
 	MigrateURL      string
 	IdentityURL     string
+	SigningKey      string
+	JWKSURL         string
 	LogLevel        slog.Level
 	ShutdownTimeout time.Duration
 }
@@ -29,6 +31,8 @@ const (
 	Database Need = iota // its own Postgres database
 	Migrate
 	Identity // the identity service
+	Signing
+	JWKS
 )
 
 // Load reads one service's config through getenv. On a laptop everything has a default,
@@ -42,6 +46,8 @@ func Load(service, addr string, getenv func(string) string, needs ...Need) (Conf
 		DatabaseURL: getenv("DATABASE_URL"),
 		MigrateURL:  getenv("MIGRATE_URL"),
 		IdentityURL: getenv("IDENTITY_URL"),
+		SigningKey:  getenv("TOKEN_SIGNING_KEY"),
+		JWKSURL:     getenv("JWKS_URL"),
 	}
 	var errs []error
 	if err := c.LogLevel.UnmarshalText([]byte(or(getenv("LOG_LEVEL"), "info"))); err != nil {
@@ -57,6 +63,7 @@ func Load(service, addr string, getenv func(string) string, needs ...Need) (Conf
 		c.DatabaseURL = or(c.DatabaseURL, devURL(service, "app"))
 		c.MigrateURL = or(c.MigrateURL, devURL(service, "owner"))
 		c.IdentityURL = or(c.IdentityURL, "http://localhost:8081")
+		c.JWKSURL = or(c.JWKSURL, "http://localhost:8081/.well-known/jwks.json")
 	case "prod":
 		if c.DatabaseURL == "" && slices.Contains(needs, Database) {
 			errs = append(errs, errors.New("DATABASE_URL is required in prod"))
@@ -66,6 +73,12 @@ func Load(service, addr string, getenv func(string) string, needs ...Need) (Conf
 		}
 		if c.IdentityURL == "" && slices.Contains(needs, Identity) {
 			errs = append(errs, errors.New("IDENTITY_URL is required in prod"))
+		}
+		if c.SigningKey == "" && slices.Contains(needs, Signing) {
+			errs = append(errs, errors.New("TOKEN_SIGNING_KEY is required in prod"))
+		}
+		if c.JWKSURL == "" && slices.Contains(needs, JWKS) {
+			errs = append(errs, errors.New("JWKS_URL is required in prod"))
 		}
 	default:
 		errs = append(errs, fmt.Errorf("PULSE_ENV: %q is not dev or prod", c.Env))
