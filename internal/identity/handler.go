@@ -11,6 +11,7 @@ import (
 
 	"connectrpc.com/connect"
 	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/internal/platform/tenant"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -73,6 +74,8 @@ func coded(err error) error {
 		return connect.NewError(connect.CodeNotFound, err)
 	case errors.Is(err, ErrSlugTaken), errors.Is(err, ErrMemberExists):
 		return connect.NewError(connect.CodeAlreadyExists, err)
+	case errors.Is(err, tenant.ErrNoTenant):
+		return connect.NewError(connect.CodePermissionDenied, errors.New("this call needs a tenant"))
 	}
 	return err
 }

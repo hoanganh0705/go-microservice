@@ -18,8 +18,8 @@ message Member {
 }
 
 message AddMemberRequest {
-  // The tenant, as the caller typed it. A signed token replaces this field soon.
-  string organization_id = 1;
+  reserved 1;
+  reserved "organization_id";
   string email = 2;
   string role = 3;
 }
@@ -29,9 +29,10 @@ message AddMemberResponse {
 }
 
 message ListMembersRequest {
-  string organization_id = 1;
+  reserved 1;
+  reserved "organization_id";
 }
 
 message ListMembersResponse {
   repeated Member members = 1;
-} 
+}

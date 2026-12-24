@@ -11,6 +11,7 @@ import (
 
 	"github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1/identityv1connect"
 	"github.com/hoanganh0705/go-microservice/internal/gateway"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
 	"github.com/hoanganh0705/go-microservice/internal/platform/config"
 	"github.com/hoanganh0705/go-microservice/internal/platform/logs"
 	"github.com/hoanganh0705/go-microservice/internal/platform/rpc"
@@ -25,7 +26,7 @@ func main() {
 }
 
 func run() error {
-	cfg, err := config.Load("gateway", ":8080", os.Getenv, config.Identity)
+	cfg, err := config.Load("gateway", ":8080", os.Getenv, config.Identity, config.Signing)
 	if err != nil {
 		return err
 	}
@@ -36,7 +37,18 @@ func run() error {
 
 	orgs := rpc.NewClient(identityv1connect.NewOrganizationServiceClient, cfg.IdentityURL, log)
 	members := rpc.NewClient(identityv1connect.NewMemberServiceClient, cfg.IdentityURL, log)
+
+	// On a laptop the gateway makes itself a new key at every start. In prod it's a secret
+	key := authn.NewKey()
+	if cfg.SigningKey != "" {
+		if key, err = authn.ParseKey(cfg.SigningKey); err != nil {
+			return err
+		}
+	}
+	tokens := authn.NewSigner(key)
+
 	srv := server.New(log)
-	srv.Handle("/v1/", gateway.New(log, orgs, members).Handler())
+	srv.Handle("GET "+authn.JWKSPath, tokens.Keys())
+	srv.Handle("/v1/", gateway.New(log, tokens, orgs, members).Handler())
 	return srv.Run(ctx, cfg.HTTPAddr, cfg.ShutdownTimeout)
 }

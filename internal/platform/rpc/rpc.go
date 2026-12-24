@@ -6,15 +6,16 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
 )
 
 // we can call many methods here from interceptors.go because that file is in the same package, even though it's in a different directory. This is a Go feature that allows for better organization of code while still keeping related functionality together.
 
 // HandlerOptions is what every Pulse handler is built with: a request ID,
 // a log line per call, and a panic turned into an internal error.
-func HandlerOptions(log *slog.Logger) connect.HandlerOption {
+func HandlerOptions(log *slog.Logger, tokens *authn.Verifier) connect.HandlerOption {
 	return connect.WithHandlerOptions(
-		connect.WithInterceptors(requestID(), logging(log)),
+		connect.WithInterceptors(requestID(), authenticate(log, tokens), logging(log)),
 		recovered(log),
 	)
 }
@@ -29,7 +30,7 @@ func NewClient[T any](
 	newClient func(connect.HTTPClient, string, ...connect.ClientOption) T, baseURL string, log *slog.Logger,
 ) T {
 	return newClient(httpClient, baseURL,
-		connect.WithInterceptors(requestID(), logging(log), deadline(DefaultTimeout)))
+		connect.WithInterceptors(requestID(), bearer(), logging(log), deadline(DefaultTimeout)))
 }
 
 // httpClient speaks HTTP/2 without TLS, so every call to a service shares one connection.
