@@ -49,12 +49,12 @@ func TestRequestID(t *testing.T) {
 	var got string
 	var hasDeadline bool
 	url, logs := serve(t, func(ctx context.Context) error {
-		got = RequestId(ctx)
+		got = RequestID(ctx)
 		_, hasDeadline = ctx.Deadline()
 		return nil
 	})
 	client := NewClient(identityv1connect.NewOrganizationServiceClient, url, quiet)
-	ctx := WithRequestId(signed(t), "from-the-gateway")
+	ctx := WithRequestID(signed(t), "from-the-gateway")
 	if _, err := client.GetOrganization(ctx, &identityv1.GetOrganizationRequest{}); err != nil {
 		t.Fatal(err)
 	}

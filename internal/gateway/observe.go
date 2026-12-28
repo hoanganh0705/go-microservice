@@ -11,11 +11,11 @@ import (
 // observe gives every request an ID of our own, and writes one log line when it's done.
 func (a *API) observe(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		start, id := time.Now(), rpc.NewRequestId()
-		w.Header().Set(rpc.HeaderRequestId, id)
+		start, id := time.Now(), rpc.NewRequestID()
+		w.Header().Set(rpc.HeaderRequestID, id)
 		rec := &recorder{ResponseWriter: w, status: http.StatusOK}
 		// execute the next handler with the request ID added to the context, and record the response status
-		next.ServeHTTP(rec, r.WithContext(rpc.WithRequestId(r.Context(), id)))
+		next.ServeHTTP(rec, r.WithContext(rpc.WithRequestID(r.Context(), id)))
 		a.log.InfoContext(r.Context(), "http", "method", r.Method, "path", r.URL.Path,
 			"status", rec.status, "ms", time.Since(start).Milliseconds(), "request_id", id)
 	})

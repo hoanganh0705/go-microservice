@@ -13,14 +13,15 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-// A Member is one person in an organization. There's no login yet, so today a member
-// is an email with a role. Sign-up links real users to it later.
+// A Member is one person in an organization: an email with a role, and the user
+// behind it, once that person has signed up.
 type Member struct {
 	ID        uuid.UUID
 	TenantID  uuid.UUID
-	Role      string
 	Email     string
+	Role      string
 	CreatedAt time.Time
+	UserID    *uuid.UUID
 }
 
 // ErrMemberExists means the organization already has a member with that email.

@@ -42,7 +42,7 @@ func (q *Queries) CreateOrganization(ctx context.Context, arg CreateOrganization
 const getOrganization = `-- name: GetOrganization :one
 SELECT id, name, slug, created_at 
 FROM organizations
-WHERE id == $1
+WHERE id = $1
 `
 
 func (q *Queries) GetOrganization(ctx context.Context, id uuid.UUID) (Organization, error) {

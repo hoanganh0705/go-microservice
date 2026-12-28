@@ -18,7 +18,7 @@ INSERT INTO members (
     email
 )
 VALUES ($1,$2,$3)
-RETURNING id, tenant_id, role, email, created_at
+RETURNING id, tenant_id, email, role, created_at, user_id
 `
 
 type AddMemberParams struct {
@@ -33,15 +33,16 @@ func (q *Queries) AddMember(ctx context.Context, arg AddMemberParams) (Member, e
 	err := row.Scan(
 		&i.ID,
 		&i.TenantID,
-		&i.Role,
 		&i.Email,
+		&i.Role,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const listMembers = `-- name: ListMembers :many
-SELECT id, tenant_id, role, email, created_at
+SELECT id, tenant_id, email, role, created_at, user_id
 FROM members
 WHERE tenant_id = $1
 ORDER BY created_at
@@ -59,9 +60,10 @@ func (q *Queries) ListMembers(ctx context.Context, tenantID uuid.UUID) ([]Member
 		if err := rows.Scan(
 			&i.ID,
 			&i.TenantID,
-			&i.Role,
 			&i.Email,
+			&i.Role,
 			&i.CreatedAt,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}
