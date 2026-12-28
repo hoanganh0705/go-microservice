@@ -41,7 +41,7 @@ func authenticate(log *slog.Logger, tokens *authn.Verifier) connect.UnaryInterce
 // refuse logs why a call was turned away. The caller only hears that it was.
 func refuse(ctx context.Context, log *slog.Logger, req connect.AnyRequest, why error) error {
 	log.WarnContext(ctx, "rpc refused", "procedure", req.Spec().Procedure,
-		"why", why.Error(), "request_id", RequestId(ctx))
+		"why", why.Error(), "request_id", RequestID(ctx))
 	if errors.Is(why, authn.ErrNoKeys) {
 		return connect.NewError(connect.CodeUnavailable, errors.New("can't check tokens right now"))
 	}
