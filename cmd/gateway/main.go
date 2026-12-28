@@ -35,6 +35,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	// Create the RPC clients for the services we talk to but don't make RPC calls yet.
 	orgs := rpc.NewClient(identityv1connect.NewOrganizationServiceClient, cfg.IdentityURL, log)
 	members := rpc.NewClient(identityv1connect.NewMemberServiceClient, cfg.IdentityURL, log)
 

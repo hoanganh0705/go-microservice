@@ -1,15 +1,15 @@
 version: "2"
 sql:
   - engine: postgresql
-    schema: internal/identity/migrations
-    queries: internal/identity/queries
+    schema: internal/identity/migrations #indicates sqlc to use the migrations folder for schema definitions
+    queries: internal/identity/queries # indicates sqlc to use the queries folder for query definitions
     gen:
       go:
         package: db
-        out: internal/identity/db
-        sql_package: pgx/v5
+        out: internal/identity/db # indicates sqlc to generate code in the db folder
+        sql_package: pgx/v5 # tell sqlc to generate code that is compatible with pgx/v5
         overrides:
-          - db_type: uuid
+          - db_type: uuid #convert postgres uuid to built-in uuid type in go
             go_type: { import: uuid, type: UUID }
           - db_type: timestamptz
             go_type: { import: time, type: Time }

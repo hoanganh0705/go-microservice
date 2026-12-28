@@ -39,6 +39,7 @@ func (a *API) Handler() http.Handler {
 	return a.observe(mux)
 }
 
+// we already have identityv1.Organization and identityv1.Member, but we don't want to expose those types to the public. We want to keep the public API stable, even if the internal contract changes. So we define our own public types here, and convert between them and the internal types. This is form of DTO
 // organization is the public JSON. It's ours to keep stable, whatever the contract inside does.
 type organization struct {
 	ID        string    `json:"id"`
@@ -47,13 +48,15 @@ type organization struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// convert the internal identityv1.Organization to our public organization type. This is a form of DTO (Data Transfer Object) pattern, where we define our own types for the public API to keep it stable and decoupled from internal representations.
 func public(o *identityv1.Organization) organization {
 	return organization{
-		ID: o.GetId(), Name: o.GetName(), Slug: o.GetSlug(), CreatedAt: o.GetCreatedAt().AsTime(),
+		ID: o.GetId(), Name: o.GetName(), Slug: o.GetSlug(), CreatedAt: o.GetCreatedAt().AsTime(),// protobuf have a special type for timestamps, so we convert it to time.Time here
 	}
 }
 
 func (a *API) createOrganization(w http.ResponseWriter, r *http.Request) {
+	// decode the JSON body into a struct with Name and Slug fields. If decoding fails, respond with an error.
 	var in struct {
 		Name string `json:"name"`
 		Slug string `json:"slug"`
@@ -63,6 +66,7 @@ func (a *API) createOrganization(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req := &identityv1.CreateOrganizationRequest{Name: in.Name, Slug: in.Slug}
+	// call the internal identity service to create the organization. If it fails, respond with an error. If it succeeds, set the Location header to the new organization's URL and respond with 201 Created and the public representation of the organization.
 	res, err := a.orgs.CreateOrganization(r.Context(), req)
 	if err != nil {
 		a.fail(w, r, err)
@@ -73,7 +77,7 @@ func (a *API) createOrganization(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) getOrganization(w http.ResponseWriter, r *http.Request) {
-	req := &identityv1.GetOrganizationRequest{Id: r.PathValue("id")}
+	req := &identityv1.GetOrganizationRequest{Id: r.PathValue("id")}// get the organization ID from the URL path and create a request for the internal identity service.
 	res, err := a.orgs.GetOrganization(r.Context(), req)
 	if err != nil {
 		a.fail(w, r, err)
