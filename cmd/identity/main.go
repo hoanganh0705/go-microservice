@@ -27,7 +27,8 @@ func main() {
 }
 
 func run() error {
-	cfg, err := config.Load("identity", ":8081", os.Getenv, config.Database, config.JWKS, config.Redis, config.Mail)
+	cfg, err := config.Load("identity", ":8081", os.Getenv,
+		config.Database, config.JWKS, config.Redis, config.Mail)
 	if err != nil {
 		return err
 	}
@@ -51,12 +52,14 @@ func run() error {
 	srv := server.New(log)
 	srv.AddCheck("postgres", db.Ping)
 	store := identity.NewPostgresStore(db)
-	// four hashes at once is 256mb at most, however many people login
+	// Four hashes at once is 256 MiB at most, however many people log in.
 	hasher := password.New(password.Default, 4)
 	mailer := identity.NewSMTPMailer(cfg.SMTPAddr, cfg.MailFrom)
 	limits := identity.NewThrottle(rdb, log)
-	auth := identity.NewAuthHandler(store, hasher, limits, mailer,log, cfg.PublicURL)
+	auth := identity.NewAuthHandler(store, hasher, limits, mailer, log, cfg.PublicURL)
 	tokens := authn.NewVerifier(authn.NewRemote(cfg.JWKSURL, log))
-	identity.Mount(srv, store, store,auth, rpc.HandlerOptions(log, tokens))
+	members := identity.NewMemberHandler(store, mailer, log, cfg.PublicURL)
+	roles := identity.NewRoleHandler(store)
+	identity.Mount(srv, store, members, roles, auth, rpc.HandlerOptions(log, tokens))
 	return srv.Run(ctx, cfg.HTTPAddr, cfg.ShutdownTimeout)
 }
