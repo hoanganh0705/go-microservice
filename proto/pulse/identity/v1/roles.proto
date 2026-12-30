@@ -61,4 +61,8 @@ message DeleteRoleRequest {
   string id = 1;
 }
 
+<<<<<<< HEAD
 message DeleteRoleResponse {}
+=======
+message DeleteRoleResponse {}
+>>>>>>> origin/main

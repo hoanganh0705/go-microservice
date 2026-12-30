@@ -8,11 +8,18 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/gen/pulse/identity/v1/identityv1connect"
 	"github.com/dev-marker/pulse/internal/platform/authn"
 	"github.com/dev-marker/pulse/internal/platform/tenant"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1/identityv1connect"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/tenant"
+>>>>>>> origin/main
 )
 
 // These tests sign the way the gateway does, and their handlers check the way a service does.

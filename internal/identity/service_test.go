@@ -4,10 +4,17 @@ import (
 	"log/slog"
 	"testing"
 
+<<<<<<< HEAD
 	"github.com/dev-marker/pulse/internal/platform/authn"
 	"github.com/dev-marker/pulse/internal/platform/rpc"
 	"github.com/dev-marker/pulse/internal/platform/rpc/rpctest"
 	"github.com/dev-marker/pulse/internal/platform/server"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/rpc"
+	"github.com/hoanganh0705/go-microservice/internal/platform/rpc/rpctest"
+	"github.com/hoanganh0705/go-microservice/internal/platform/server"
+>>>>>>> origin/main
 )
 
 // Every call identity offers must refuse a caller with no token. The stores are nil
@@ -15,7 +22,11 @@ import (
 func TestEveryCallNeedsAToken(t *testing.T) {
 	log := slog.New(slog.DiscardHandler)
 	srv := server.New(log)
+<<<<<<< HEAD
 	Mount(srv, nil, nil, nil, nil, nil, rpc.HandlerOptions(log, authn.NewVerifier(authn.Keys{})))
+=======
+	Mount(srv, nil, nil, nil, nil, rpc.HandlerOptions(log, authn.NewVerifier(authn.Keys{})))
+>>>>>>> origin/main
 	rpctest.RequireToken(t, srv, "pulse.identity.v1")
 }
 
@@ -29,6 +40,10 @@ func TestPermissionMatrix(t *testing.T) {
 	signer := authn.NewSigner(authn.NewKey())
 	srv := server.New(log)
 	opts := rpc.HandlerOptions(log, authn.NewVerifier(signer.Keys()))
+<<<<<<< HEAD
 	Mount(srv, auth.store, members, NewRoleHandler(auth.store), auth, NewSSOHandler(auth, true), opts)
+=======
+	Mount(srv, auth.store, members, NewRoleHandler(auth.store), auth, opts)
+>>>>>>> origin/main
 	rpctest.Matrix(t, srv, signer, "pulse.identity.v1")
 }

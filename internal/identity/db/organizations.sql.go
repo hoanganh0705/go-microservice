@@ -13,7 +13,16 @@ import (
 )
 
 const createOrganization = `-- name: CreateOrganization :exec
+<<<<<<< HEAD
 INSERT INTO organizations (id, name, slug, created_at)
+=======
+INSERT INTO organizations (
+    id,
+    name,
+    slug,
+    created_at
+)
+>>>>>>> origin/main
 VALUES ($1, $2, $3, $4)
 `
 
@@ -35,7 +44,13 @@ func (q *Queries) CreateOrganization(ctx context.Context, arg CreateOrganization
 }
 
 const getOrganization = `-- name: GetOrganization :one
+<<<<<<< HEAD
 SELECT id, name, slug, created_at FROM organizations WHERE id = $1
+=======
+SELECT id, name, slug, created_at 
+FROM organizations
+WHERE id = $1
+>>>>>>> origin/main
 `
 
 func (q *Queries) GetOrganization(ctx context.Context, id uuid.UUID) (Organization, error) {

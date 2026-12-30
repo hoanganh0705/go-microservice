@@ -97,4 +97,8 @@ func BenchmarkHash(b *testing.B) {
 			b.Fatal(err)
 		}
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

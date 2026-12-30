@@ -8,6 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
+<<<<<<< HEAD
 	"github.com/dev-marker/pulse/internal/identity"
 	"github.com/dev-marker/pulse/internal/identity/password"
 	"github.com/dev-marker/pulse/internal/platform/authn"
@@ -17,6 +18,17 @@ import (
 	"github.com/dev-marker/pulse/internal/platform/redis"
 	"github.com/dev-marker/pulse/internal/platform/rpc"
 	"github.com/dev-marker/pulse/internal/platform/server"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/identity"
+	"github.com/hoanganh0705/go-microservice/internal/identity/password"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/config"
+	"github.com/hoanganh0705/go-microservice/internal/platform/logs"
+	"github.com/hoanganh0705/go-microservice/internal/platform/postgres"
+	"github.com/hoanganh0705/go-microservice/internal/platform/redis"
+	"github.com/hoanganh0705/go-microservice/internal/platform/rpc"
+	"github.com/hoanganh0705/go-microservice/internal/platform/server"
+>>>>>>> origin/main
 )
 
 func main() {
@@ -56,6 +68,7 @@ func run() error {
 	hasher := password.New(password.Default, 4)
 	mailer := identity.NewSMTPMailer(cfg.SMTPAddr, cfg.MailFrom)
 	limits := identity.NewThrottle(rdb, log)
+<<<<<<< HEAD
 	stash := identity.NewStash(rdb)
 	auth := identity.NewAuthHandler(store, hasher, limits, stash, mailer, log, cfg.PublicURL)
 	tokens := authn.NewVerifier(authn.NewRemote(cfg.JWKSURL, log))
@@ -65,3 +78,12 @@ func run() error {
 	identity.Mount(srv, store, members, roles, auth, sso, rpc.HandlerOptions(log, tokens))
 	return srv.Run(ctx, cfg.HTTPAddr, cfg.ShutdownTimeout)
 }
+=======
+	auth := identity.NewAuthHandler(store, hasher, limits, mailer, log, cfg.PublicURL)
+	tokens := authn.NewVerifier(authn.NewRemote(cfg.JWKSURL, log))
+	members := identity.NewMemberHandler(store, mailer, log, cfg.PublicURL)
+	roles := identity.NewRoleHandler(store)
+	identity.Mount(srv, store, members, roles, auth, rpc.HandlerOptions(log, tokens))
+	return srv.Run(ctx, cfg.HTTPAddr, cfg.ShutdownTimeout)
+}
+>>>>>>> origin/main

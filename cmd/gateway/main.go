@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 
+<<<<<<< HEAD
 	"github.com/dev-marker/pulse/gen/pulse/identity/v1/identityv1connect"
 	"github.com/dev-marker/pulse/internal/gateway"
 	"github.com/dev-marker/pulse/internal/platform/authn"
@@ -16,6 +17,15 @@ import (
 	"github.com/dev-marker/pulse/internal/platform/logs"
 	"github.com/dev-marker/pulse/internal/platform/rpc"
 	"github.com/dev-marker/pulse/internal/platform/server"
+=======
+	"github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1/identityv1connect"
+	"github.com/hoanganh0705/go-microservice/internal/gateway"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/config"
+	"github.com/hoanganh0705/go-microservice/internal/platform/logs"
+	"github.com/hoanganh0705/go-microservice/internal/platform/rpc"
+	"github.com/hoanganh0705/go-microservice/internal/platform/server"
+>>>>>>> origin/main
 )
 
 func main() {
@@ -38,7 +48,10 @@ func run() error {
 	auth := rpc.NewClient(identityv1connect.NewAuthServiceClient, cfg.IdentityURL, log)
 	members := rpc.NewClient(identityv1connect.NewMemberServiceClient, cfg.IdentityURL, log)
 	roles := rpc.NewClient(identityv1connect.NewRoleServiceClient, cfg.IdentityURL, log)
+<<<<<<< HEAD
 	sso := rpc.NewClient(identityv1connect.NewSSOServiceClient, cfg.IdentityURL, log)
+=======
+>>>>>>> origin/main
 
 	// On a laptop the gateway makes itself a new key at every start. In prod it's a secret.
 	key := authn.NewKey()
@@ -51,6 +64,10 @@ func run() error {
 
 	srv := server.New(log)
 	srv.Handle("GET "+authn.JWKSPath, tokens.Keys())
+<<<<<<< HEAD
 	srv.Handle("/v1/", gateway.New(log, tokens, auth, members, roles, sso, cfg.Env == "prod").Handler())
+=======
+	srv.Handle("/v1/", gateway.New(log, tokens, auth, members, roles, cfg.Env == "prod").Handler())
+>>>>>>> origin/main
 	return srv.Run(ctx, cfg.HTTPAddr, cfg.ShutdownTimeout)
 }

@@ -92,4 +92,8 @@ message RemoveMemberRequest {
   string member_id = 1;
 }
 
+<<<<<<< HEAD
 message RemoveMemberResponse {}
+=======
+message RemoveMemberResponse {}
+>>>>>>> origin/main

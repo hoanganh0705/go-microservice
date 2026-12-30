@@ -7,12 +7,20 @@ import (
 	"time"
 	"uuid"
 
+<<<<<<< HEAD
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/dev-marker/pulse/internal/identity/db"
 	"github.com/dev-marker/pulse/internal/platform/authz"
 	"github.com/dev-marker/pulse/internal/platform/tenant"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/identity/db"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+	"github.com/hoanganh0705/go-microservice/internal/platform/tenant"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+>>>>>>> origin/main
 )
 
 // A User is a person who can log in. It belongs to no tenant.
@@ -175,11 +183,14 @@ func (s *PostgresStore) AcceptInvitation(
 			return err
 		}
 		if userID == nil {
+<<<<<<< HEAD
 			// A new account comes with a password. An organization that requires
 			// single sign-on doesn't take those.
 			if c, err := q.GetSSOConnection(ctx, org.ID); err == nil && c.Enforced {
 				return ErrSSORequired
 			}
+=======
+>>>>>>> origin/main
 			// They clicked a link we sent to this address. So it's theirs.
 			user, err = q.CreateVerifiedUser(ctx, db.CreateVerifiedUserParams{
 				Email: inv.Email, PasswordHash: hash,

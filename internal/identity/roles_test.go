@@ -5,9 +5,14 @@ import (
 	"testing"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/internal/platform/authz"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+>>>>>>> origin/main
 )
 
 func TestCreateRole(t *testing.T) {
@@ -153,4 +158,8 @@ func TestRolesBelongToATenant(t *testing.T) {
 	refused(t, "Hank changes Acme's role", err, connect.CodeNotFound)
 	_, err = tm.roles.DeleteRole(asHank, &identityv1.DeleteRoleRequest{Id: id})
 	refused(t, "Hank deletes Acme's role", err, connect.CodeNotFound)
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

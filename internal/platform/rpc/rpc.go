@@ -6,8 +6,12 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	"github.com/dev-marker/pulse/internal/platform/authn"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+>>>>>>> origin/main
 )
 
 // HandlerOptions is what every Pulse handler is built with: a request ID, a checked token,

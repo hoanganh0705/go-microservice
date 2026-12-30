@@ -12,9 +12,14 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/gen/pulse/identity/v1/identityv1connect"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1/identityv1connect"
+>>>>>>> origin/main
 )
 
 // stub is an OrganizationService whose GetOrganization does whatever the test says.

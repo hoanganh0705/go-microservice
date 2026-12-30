@@ -13,11 +13,18 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/internal/identity/password"
 	"github.com/dev-marker/pulse/internal/platform/authn"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/internal/identity/password"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"google.golang.org/protobuf/types/known/timestamppb"
+>>>>>>> origin/main
 )
 
 const (
@@ -40,6 +47,7 @@ type AuthHandler struct {
 	store   *PostgresStore
 	hasher  *password.Hasher
 	limits  Limiter
+<<<<<<< HEAD
 	stash   *Stash
 	mailer  Mailer
 	log     *slog.Logger
@@ -47,17 +55,32 @@ type AuthHandler struct {
 	decoy   string           // a real hash of a password nobody has, for logins with no user
 	idps    *providers       // the identity providers we've talked to
 	now     func() time.Time // the clock that one-time codes are checked against
+=======
+	mailer  Mailer
+	log     *slog.Logger
+	baseURL string // where the links in our emails point: the gateway
+	decoy   string // a real hash of a password nobody has, for logins with no user
+>>>>>>> origin/main
 }
 
 // NewAuthHandler returns an AuthHandler. Links in its emails start with baseURL.
 func NewAuthHandler(
+<<<<<<< HEAD
 	store *PostgresStore, hasher *password.Hasher, limits Limiter, stash *Stash, mailer Mailer,
+=======
+	store *PostgresStore, hasher *password.Hasher, limits Limiter, mailer Mailer,
+>>>>>>> origin/main
 	log *slog.Logger, baseURL string,
 ) *AuthHandler {
 	decoy, _ := hasher.Hash(context.Background(), rand.Text()) // can't fail without a deadline
 	return &AuthHandler{
+<<<<<<< HEAD
 		store: store, hasher: hasher, limits: limits, stash: stash, mailer: mailer,
 		log: log, baseURL: baseURL, decoy: decoy, idps: newProviders(), now: time.Now,
+=======
+		store: store, hasher: hasher, limits: limits, mailer: mailer,
+		log: log, baseURL: baseURL, decoy: decoy,
+>>>>>>> origin/main
 	}
 }
 
@@ -123,6 +146,7 @@ var (
 	errTooMany = errors.New("too many attempts, try again later")
 )
 
+<<<<<<< HEAD
 // tooMany is the refusal for one guess too many. It says how long to wait.
 func tooMany(wait time.Duration) error {
 	err := connect.NewError(connect.CodeResourceExhausted, errTooMany)
@@ -132,6 +156,9 @@ func tooMany(wait time.Duration) error {
 
 // LogIn checks an email and a password, and starts a session in one organization.
 // For somebody with a second factor, it answers with a pending token instead.
+=======
+// LogIn checks an email and a password, and starts a session in one organization.
+>>>>>>> origin/main
 func (h *AuthHandler) LogIn(
 	ctx context.Context, req *identityv1.LogInRequest,
 ) (*identityv1.LogInResponse, error) {
@@ -141,7 +168,13 @@ func (h *AuthHandler) LogIn(
 		return nil, errBadLogin
 	}
 	if wait := h.limits.Attempt(ctx, email, req.GetClientAddress()); wait > 0 {
+<<<<<<< HEAD
 		return nil, tooMany(wait)
+=======
+		err := connect.NewError(connect.CodeResourceExhausted, errTooMany)
+		err.Meta().Set("Retry-After", fmt.Sprint(int(wait.Seconds())+1))
+		return nil, err
+>>>>>>> origin/main
 	}
 	user, err := h.store.UserByEmail(ctx, email)
 	known := err == nil
@@ -149,9 +182,14 @@ func (h *AuthHandler) LogIn(
 		return nil, err
 	}
 	// No such user? We still check a password, so a wrong email takes just as long.
+<<<<<<< HEAD
 	// And somebody who only logs in through their company has no hash to check.
 	hash := h.decoy
 	if known && user.PasswordHash != "" {
+=======
+	hash := h.decoy
+	if known {
+>>>>>>> origin/main
 		hash = user.PasswordHash
 	}
 	ok, err := h.hasher.Verify(ctx, hash, req.GetPassword())
@@ -168,6 +206,7 @@ func (h *AuthHandler) LogIn(
 	if err != nil {
 		return nil, err
 	}
+<<<<<<< HEAD
 	// The password is right. Does this organization still take passwords?
 	if err := h.store.PasswordAllowed(ctx, &user.ID, orgID); err != nil {
 		return nil, coded(err)
@@ -186,6 +225,10 @@ func (h *AuthHandler) LogIn(
 		return &identityv1.LogInResponse{PendingToken: token}, nil
 	}
 	h.limits.Forgive(ctx, email)
+=======
+	h.limits.Forgive(ctx, email)
+	h.rehash(ctx, user, req.GetPassword())
+>>>>>>> origin/main
 	session, err := h.start(ctx, user, orgID)
 	if err != nil {
 		return nil, err
@@ -362,4 +405,8 @@ func (h *AuthHandler) ResetPassword(
 		return nil, coded(err)
 	}
 	return &identityv1.ResetPasswordResponse{}, nil
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

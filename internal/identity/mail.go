@@ -96,4 +96,8 @@ func inviteEmail(org, by, link string) string {
 <p>The link works once, for seven days. If you don't know them, ignore this message.</p>
 </div>
 `
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

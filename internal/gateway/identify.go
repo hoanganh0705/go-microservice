@@ -7,9 +7,14 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/internal/platform/authn"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+>>>>>>> origin/main
 )
 
 // anonymous is who a caller is before there's a session.
@@ -106,4 +111,8 @@ func (a *API) verified(next http.HandlerFunc) http.HandlerFunc {
 		}
 		next(w, r)
 	})
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

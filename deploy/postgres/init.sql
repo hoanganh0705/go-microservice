@@ -14,4 +14,8 @@ GRANT CONNECT ON DATABASE identity TO identity_app;
 -- Whatever table the owner creates, the app may read and write its rows. Nothing more.
 \connect identity
 ALTER DEFAULT PRIVILEGES FOR ROLE identity_owner IN SCHEMA public
+<<<<<<< HEAD
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO identity_app;
+=======
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO identity_app;
+>>>>>>> origin/main

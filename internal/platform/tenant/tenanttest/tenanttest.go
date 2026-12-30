@@ -8,11 +8,18 @@ import (
 	"testing"
 	"uuid"
 
+<<<<<<< HEAD
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/dev-marker/pulse/internal/platform/tenant"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/tenant"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+>>>>>>> origin/main
 )
 
 // NoLeak gives tenants a and b a row each in table, and then a tries every way to reach

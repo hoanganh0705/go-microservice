@@ -114,4 +114,8 @@ func decode(encoded string) (p Params, salt, key []byte, err error) {
 		return p, nil, nil, ErrMalformed
 	}
 	return p, salt, key, nil
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

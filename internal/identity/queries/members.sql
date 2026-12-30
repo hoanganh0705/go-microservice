@@ -30,4 +30,8 @@ UPDATE members SET role = $3, role_id = $4 WHERE tenant_id = $1 AND id = $2;
 DELETE FROM members WHERE tenant_id = $1 AND id = $2 RETURNING user_id;
 
 -- name: DeleteSessionsIn :exec
+<<<<<<< HEAD
 DELETE FROM sessions WHERE user_id = $1 AND organization_id = $2;
+=======
+DELETE FROM sessions WHERE user_id = $1 AND organization_id = $2;
+>>>>>>> origin/main

@@ -5,8 +5,12 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+>>>>>>> origin/main
 )
 
 // member is the public JSON for one member of an organization.

@@ -23,7 +23,10 @@ func TestBuiltInRoles(t *testing.T) {
 		{BillingManage, true, false, false},
 		{APIKeysManage, true, true, false},
 		{AuditRead, true, true, false},
+<<<<<<< HEAD
 		{SSOManage, true, false, false},
+=======
+>>>>>>> origin/main
 	}
 	if len(matrix) != len(All) {
 		t.Fatalf("the matrix has %d permissions, and Pulse has %d", len(matrix), len(All))
@@ -60,4 +63,8 @@ func TestCovers(t *testing.T) {
 	if !Covers(admin, member) || Covers(member, admin) || !Covers(member, nil) {
 		t.Fatal("an admin covers a member, a member doesn't cover an admin, and anybody covers nothing")
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

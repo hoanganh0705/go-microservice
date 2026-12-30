@@ -6,12 +6,19 @@ import (
 	"fmt"
 	"io/fs"
 
+<<<<<<< HEAD
 	_ "github.com/jackc/pgx/v5/stdlib" // the "pgx" driver for database/sql, which goose needs
 	"github.com/pressly/goose/v3"
 )
 
 // Migrate applies the migrations the database at url hasn't seen yet, in order,
 // and returns the names of the ones it ran.
+=======
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/pressly/goose/v3"
+)
+
+>>>>>>> origin/main
 func Migrate(ctx context.Context, url string, migrations fs.FS) ([]string, error) {
 	db, err := sql.Open("pgx", url)
 	if err != nil {

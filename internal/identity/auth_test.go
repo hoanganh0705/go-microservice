@@ -12,6 +12,7 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/internal/identity/migrations"
@@ -19,6 +20,13 @@ import (
 	"github.com/dev-marker/pulse/internal/platform/postgres/pgtest"
 	"github.com/dev-marker/pulse/internal/platform/redis/redistest"
 	"github.com/dev-marker/pulse/internal/platform/tenant"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/internal/identity/migrations"
+	"github.com/hoanganh0705/go-microservice/internal/identity/password"
+	"github.com/hoanganh0705/go-microservice/internal/platform/postgres/pgtest"
+	"github.com/hoanganh0705/go-microservice/internal/platform/tenant"
+>>>>>>> origin/main
 )
 
 // Tests hash with tiny parameters. The handler under test doesn't know the difference.
@@ -58,6 +66,7 @@ func (o *outbox) messages(n int) []string {
 	return nil
 }
 
+<<<<<<< HEAD
 // newAuth returns an AuthHandler on the real database and the real Redis, and
 // the mail it sends.
 func newAuth(t *testing.T) (*AuthHandler, *outbox) {
@@ -68,6 +77,15 @@ func newAuth(t *testing.T) (*AuthHandler, *outbox) {
 	log := slog.New(slog.DiscardHandler)
 	h := NewAuthHandler(store, password.New(cheap, 2), noLimit{}, stash, mail, log, "http://pulse.test")
 	return h, mail
+=======
+// newAuth returns an AuthHandler on the real database, and the mail it sends.
+func newAuth(t *testing.T) (*AuthHandler, *outbox) {
+	t.Helper()
+	store := NewPostgresStore(pgtest.Open(t, "identity", migrations.FS))
+	mail := &outbox{}
+	log := slog.New(slog.DiscardHandler)
+	return NewAuthHandler(store, password.New(cheap, 2), noLimit{}, mail, log, "http://pulse.test"), mail
+>>>>>>> origin/main
 }
 
 // signUp creates a user and an organization that no other test has, and returns
@@ -345,4 +363,8 @@ func TestResetPassword(t *testing.T) {
 	if err := reset("one-more-new-password"); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("the same link twice: got %v, want not_found", err)
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

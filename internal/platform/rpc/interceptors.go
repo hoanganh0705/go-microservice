@@ -11,9 +11,14 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	"github.com/dev-marker/pulse/internal/platform/authn"
 	"github.com/dev-marker/pulse/internal/platform/tenant"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/tenant"
+>>>>>>> origin/main
 )
 
 // requestID makes sure a call has an ID, on both sides. It comes from the caller's

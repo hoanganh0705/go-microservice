@@ -55,4 +55,8 @@ WHERE token_hash = $1 AND purpose = $2 AND expires_at > now()
 RETURNING user_id;
 
 -- name: MarkVerified :exec
+<<<<<<< HEAD
 UPDATE users SET verified_at = now() WHERE id = $1 AND verified_at IS NULL;
+=======
+UPDATE users SET verified_at = now() WHERE id = $1 AND verified_at IS NULL;
+>>>>>>> origin/main

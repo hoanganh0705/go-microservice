@@ -14,12 +14,20 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/gen/pulse/identity/v1/identityv1connect"
 	"github.com/dev-marker/pulse/internal/platform/authn"
 	"github.com/dev-marker/pulse/internal/platform/authz"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1/identityv1connect"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+	"google.golang.org/protobuf/types/known/timestamppb"
+>>>>>>> origin/main
 )
 
 // A logger that says nothing, and the key these tests' gateway signs with.
@@ -37,8 +45,11 @@ type fakeAuth struct {
 	loggedOut                           string
 	calls                               int
 	ctx                                 context.Context
+<<<<<<< HEAD
 	twoFactor                           bool   // a login needs a code
 	state                               string // the state the last FinishSSO came with
+=======
+>>>>>>> origin/main
 }
 
 func ada(verified bool) *identityv1.Session {
@@ -60,6 +71,7 @@ func (f *fakeAuth) LogIn(
 	ctx context.Context, _ *identityv1.LogInRequest,
 ) (*identityv1.LogInResponse, error) {
 	f.calls, f.ctx = f.calls+1, ctx
+<<<<<<< HEAD
 	if f.twoFactor {
 		return &identityv1.LogInResponse{PendingToken: "a-pending-token"}, f.err
 	}
@@ -92,6 +104,11 @@ func (f *fakeAuth) FinishSSO(
 	return &identityv1.FinishSSOResponse{Session: f.session}, f.err
 }
 
+=======
+	return &identityv1.LogInResponse{Session: f.session}, f.err
+}
+
+>>>>>>> origin/main
 func (f *fakeAuth) LogOut(
 	_ context.Context, req *identityv1.LogOutRequest,
 ) (*identityv1.LogOutResponse, error) {
@@ -219,7 +236,11 @@ func TestStatuses(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			method, path, _ := strings.Cut(tt.route, " ")
 			auth := &fakeAuth{session: ada(true), err: tt.err}
+<<<<<<< HEAD
 			rec := call(New(quiet, signer, auth, nil, nil, nil, false).Handler(), method, path, `{}`)
+=======
+			rec := call(New(quiet, signer, auth, nil, nil, false).Handler(), method, path, `{}`)
+>>>>>>> origin/main
 			body := rec.Body.String()
 			if rec.Code != tt.status || !strings.Contains(body, tt.want) {
 				t.Fatalf("got %d %s, want %d with %s", rec.Code, body, tt.status, tt.want)
@@ -244,7 +265,11 @@ func TestBadBody(t *testing.T) {
 	bodies := []string{``, `{"email":"ada@acme.test"`, `{"email":"ada@acme.test","admin":true}`, `{} {}`}
 	for _, body := range bodies {
 		auth := &fakeAuth{}
+<<<<<<< HEAD
 		rec := call(New(quiet, signer, auth, nil, nil, nil, false).Handler(), "POST", "/v1/signup", body)
+=======
+		rec := call(New(quiet, signer, auth, nil, nil, false).Handler(), "POST", "/v1/signup", body)
+>>>>>>> origin/main
 		var p problem
 		if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil {
 			t.Fatal(err)
@@ -262,7 +287,11 @@ func TestBadBody(t *testing.T) {
 func TestSessionCookie(t *testing.T) {
 	for _, secure := range []bool{false, true} {
 		auth := &fakeAuth{session: ada(true)}
+<<<<<<< HEAD
 		api := New(quiet, signer, auth, nil, nil, nil, secure).Handler()
+=======
+		api := New(quiet, signer, auth, nil, nil, secure).Handler()
+>>>>>>> origin/main
 		rec := call(api, "POST", "/v1/login", `{"email":"ada@acme.test","password":"x"}`)
 		cookies := rec.Result().Cookies()
 		if len(cookies) != 1 {
@@ -294,7 +323,11 @@ func TestSessionCookie(t *testing.T) {
 func TestIdentify(t *testing.T) {
 	session := ada(false)
 	members := &fakeMembers{}
+<<<<<<< HEAD
 	api := New(quiet, signer, &fakeAuth{session: session}, members, nil, nil, false).Handler()
+=======
+	api := New(quiet, signer, &fakeAuth{session: session}, members, nil, false).Handler()
+>>>>>>> origin/main
 	cookie := "pulse_session=adas-token"
 
 	rec := call(api, "GET", "/v1/members", "", "Cookie", cookie)
@@ -372,7 +405,11 @@ func TestRefusals(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			members := &fakeMembers{err: tt.err}
+<<<<<<< HEAD
 			api := New(quiet, signer, &fakeAuth{session: ada(true)}, members, nil, nil, false).Handler()
+=======
+			api := New(quiet, signer, &fakeAuth{session: ada(true)}, members, nil, false).Handler()
+>>>>>>> origin/main
 			rec := call(api, tt.method, tt.path, tt.body, "Cookie", cookie)
 			if rec.Code != tt.status || !strings.Contains(rec.Body.String(), tt.want) || members.ctx == nil {
 				t.Fatalf("got %d %s, want %d with %q", rec.Code, rec.Body, tt.status, tt.want)
@@ -385,7 +422,11 @@ func TestRefusals(t *testing.T) {
 func TestAcceptInvitation(t *testing.T) {
 	session := ada(true)
 	auth := &fakeAuth{session: session}
+<<<<<<< HEAD
 	api := New(quiet, signer, auth, nil, nil, nil, false).Handler()
+=======
+	api := New(quiet, signer, auth, nil, nil, false).Handler()
+>>>>>>> origin/main
 	const body = `{"organization":"globex","token":"T","password":"horse-battery-staple"}`
 	subject := func() string {
 		claims, err := authn.NewVerifier(signer.Keys()).Verify(t.Context(), authn.Token(auth.ctx))
@@ -412,6 +453,7 @@ func TestAcceptInvitation(t *testing.T) {
 		t.Fatalf("got %d %s, want 401", rec.Code, rec.Body)
 	}
 }
+<<<<<<< HEAD
 
 // With a second factor, the right password gets a 202 and no cookie. The cookie
 // comes with the code.
@@ -493,3 +535,5 @@ func TestSSOState(t *testing.T) {
 		t.Fatalf("got %d %s", rec.Code, rec.Body)
 	}
 }
+=======
+>>>>>>> origin/main

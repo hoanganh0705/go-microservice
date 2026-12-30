@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+#using buf version 2 format
+>>>>>>> origin/main
 version: v2
 modules:
   - path: proto

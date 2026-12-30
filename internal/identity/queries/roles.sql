@@ -14,4 +14,8 @@ UPDATE roles SET permissions = $3 WHERE tenant_id = $1 AND id = $2
 RETURNING *;
 
 -- name: DeleteRole :execrows
+<<<<<<< HEAD
 DELETE FROM roles WHERE tenant_id = $1 AND id = $2;
+=======
+DELETE FROM roles WHERE tenant_id = $1 AND id = $2;
+>>>>>>> origin/main

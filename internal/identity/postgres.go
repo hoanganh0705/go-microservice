@@ -5,11 +5,18 @@ import (
 	"errors"
 	"uuid"
 
+<<<<<<< HEAD
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/dev-marker/pulse/internal/identity/db"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/identity/db"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+>>>>>>> origin/main
 )
 
 // PostgresStore keeps organizations and their members in identity's own database.
@@ -54,4 +61,8 @@ func pgCode(err error) string {
 		return pgErr.Code
 	}
 	return ""
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

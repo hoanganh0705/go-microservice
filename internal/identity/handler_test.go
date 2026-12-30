@@ -6,8 +6,12 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+>>>>>>> origin/main
 )
 
 func TestCreateOrganization(t *testing.T) {
@@ -78,4 +82,8 @@ func TestGetOrganization(t *testing.T) {
 			}
 		})
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

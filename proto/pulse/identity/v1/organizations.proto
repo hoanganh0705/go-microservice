@@ -37,4 +37,8 @@ message GetOrganizationRequest {
 
 message GetOrganizationResponse {
   Organization organization = 1;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

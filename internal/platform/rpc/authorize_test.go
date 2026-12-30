@@ -9,11 +9,18 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/gen/pulse/identity/v1/identityv1connect"
 	"github.com/dev-marker/pulse/internal/platform/authn"
 	"github.com/dev-marker/pulse/internal/platform/authz"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1/identityv1connect"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+>>>>>>> origin/main
 )
 
 // team is a MemberService that counts how often ListMembers ran. Its contract
@@ -107,4 +114,8 @@ func TestNoRuleMeansNo(t *testing.T) {
 	if !strings.Contains(logs.String(), "rpc has no rule") {
 		t.Fatalf("the log should say why, got %s", logs)
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

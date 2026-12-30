@@ -5,8 +5,12 @@ import (
 	"net/http"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	"github.com/dev-marker/pulse/internal/platform/rpc"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/rpc"
+>>>>>>> origin/main
 )
 
 // statuses is the one place a Connect code becomes an HTTP status.
@@ -47,4 +51,8 @@ func (a *API) fail(w http.ResponseWriter, r *http.Request, err error) {
 		}
 	}
 	respond(w, status, problem{Code: code.String(), Message: msg, RequestID: rpc.RequestID(r.Context())})
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

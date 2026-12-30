@@ -11,6 +11,7 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 	"github.com/jackc/pgx/v5"
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
@@ -18,6 +19,14 @@ import (
 	"github.com/dev-marker/pulse/internal/platform/authz"
 	"github.com/dev-marker/pulse/internal/platform/tenant"
 	"github.com/dev-marker/pulse/internal/platform/tenant/tenanttest"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+	"github.com/hoanganh0705/go-microservice/internal/platform/tenant"
+	"github.com/hoanganh0705/go-microservice/internal/platform/tenant/tenanttest"
+	"github.com/jackc/pgx/v5"
+>>>>>>> origin/main
 )
 
 // newOrg stores an organization with a slug nobody else has, and returns its ID.
@@ -50,11 +59,14 @@ func TestTenantTablesDoNotLeak(t *testing.T) {
 			(tenant_id, email, role, token_hash, invited_by, expires_at)
 			VALUES ($1, 'grace@acme.test', 'member', '\x00', '%s', now() + interval '1 day')
 			RETURNING id`, ada.GetUserId()),
+<<<<<<< HEAD
 		"sso_connections": `INSERT INTO sso_connections
 			(tenant_id, issuer, client_id, client_secret, default_role)
 			VALUES ($1, 'https://idp.acme.test', 'pulse', 'a-secret', 'member') RETURNING id`,
 		"sso_identities": fmt.Sprintf(`INSERT INTO sso_identities (tenant_id, issuer, subject, user_id)
 			VALUES ($1, 'https://idp.acme.test', 'ada', '%s') RETURNING id`, ada.GetUserId()),
+=======
+>>>>>>> origin/main
 	}
 	for table, insert := range tables {
 		t.Run(table, func(t *testing.T) {
@@ -319,4 +331,8 @@ func TestLastOwner(t *testing.T) {
 	remove.MemberId = uuid.NewV7().String()
 	_, err = tm.members.RemoveMember(asGrace, remove)
 	refused(t, "removing nobody", err, connect.CodeNotFound)
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

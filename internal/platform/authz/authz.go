@@ -5,10 +5,16 @@ package authz
 import (
 	"slices"
 
+<<<<<<< HEAD
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	authzv1 "github.com/dev-marker/pulse/gen/pulse/authz/v1"
+=======
+	authzv1 "github.com/hoanganh0705/go-microservice/gen/pulse/authz/v1"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+>>>>>>> origin/main
 )
 
 // A permission is a verb on a thing. This is every one Pulse has, and the
@@ -24,13 +30,20 @@ const (
 	BillingManage = "billing:manage" // change the plan, and the card that pays for it
 	APIKeysManage = "apikeys:manage"
 	AuditRead     = "audit:read"
+<<<<<<< HEAD
 	SSOManage     = "sso:manage" // connect an identity provider, and require it
+=======
+>>>>>>> origin/main
 )
 
 // All is every permission, in the order we show them.
 var All = []string{
 	MembersRead, MembersInvite, MembersRemove, RolesManage, MonitorsRead, MonitorsWrite,
+<<<<<<< HEAD
 	BillingRead, BillingManage, APIKeysManage, AuditRead, SSOManage,
+=======
+	BillingRead, BillingManage, APIKeysManage, AuditRead,
+>>>>>>> origin/main
 }
 
 // Known reports whether p is a permission Pulse has.
@@ -52,7 +65,11 @@ var Roles = []string{Owner, Admin, Member}
 // the day a new service brings a permission, every owner has it with the deploy.
 var builtIn = map[string][]string{
 	Owner:  All,
+<<<<<<< HEAD
 	Admin:  without(All, BillingManage, SSOManage),
+=======
+	Admin:  without(All, BillingManage),
+>>>>>>> origin/main
 	Member: {MembersRead, MonitorsRead, MonitorsWrite},
 }
 
@@ -95,4 +112,8 @@ func RuleOf(method protoreflect.MethodDescriptor) (Rule, bool) {
 	rule.Permission, _ = proto.GetExtension(opts, authzv1.E_Requires).(string)
 	rule.Open, _ = proto.GetExtension(opts, authzv1.E_Open).(bool)
 	return rule, (rule.Permission != "") != rule.Open
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

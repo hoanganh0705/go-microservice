@@ -11,11 +11,18 @@ import (
 	"uuid"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/internal/platform/authn"
 	"github.com/dev-marker/pulse/internal/platform/authz"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+	"google.golang.org/protobuf/types/known/timestamppb"
+>>>>>>> origin/main
 )
 
 // inviteTTL is how long the link in an invitation works.
@@ -216,4 +223,8 @@ func invitationToProto(inv Invitation) *identityv1.Invitation {
 		InvitedBy: inv.InvitedBy,
 		ExpiresAt: timestamppb.New(inv.ExpiresAt),
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

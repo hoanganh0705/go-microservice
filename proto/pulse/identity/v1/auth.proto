@@ -13,6 +13,7 @@ service AuthService {
   rpc SignUp(SignUpRequest) returns (SignUpResponse) {
     option (pulse.authz.v1.open) = true;
   }
+<<<<<<< HEAD
   // LogIn answers with a session, or, for somebody with a second factor, with a
   // pending token that FinishLogIn turns into one.
   rpc LogIn(LogInRequest) returns (LogInResponse) {
@@ -21,6 +22,11 @@ service AuthService {
   rpc FinishLogIn(FinishLogInRequest) returns (FinishLogInResponse) {
     option (pulse.authz.v1.open) = true;
   }
+=======
+  rpc LogIn(LogInRequest) returns (LogInResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+>>>>>>> origin/main
   rpc LogOut(LogOutRequest) returns (LogOutResponse) {
     option (pulse.authz.v1.open) = true;
   }
@@ -43,6 +49,7 @@ service AuthService {
   rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse) {
     option (pulse.authz.v1.open) = true;
   }
+<<<<<<< HEAD
   // EnrollTOTP makes a secret for the caller's authenticator app. It doesn't
   // count until ConfirmTOTP has seen a first code from that app.
   rpc EnrollTOTP(EnrollTOTPRequest) returns (EnrollTOTPResponse) {
@@ -59,6 +66,8 @@ service AuthService {
   rpc FinishSSO(FinishSSORequest) returns (FinishSSOResponse) {
     option (pulse.authz.v1.open) = true;
   }
+=======
+>>>>>>> origin/main
 }
 
 // A session is one login. The token is in here once, when the session is made.
@@ -96,6 +105,7 @@ message LogInRequest {
 
 message LogInResponse {
   Session session = 1;
+<<<<<<< HEAD
   // Set instead of the session when the password was right and a code is needed.
   // It's good for five minutes, and only for FinishLogIn.
   string pending_token = 2;
@@ -110,6 +120,8 @@ message FinishLogInRequest {
 
 message FinishLogInResponse {
   Session session = 1;
+=======
+>>>>>>> origin/main
 }
 
 message LogOutRequest {
@@ -157,6 +169,7 @@ message AcceptInvitationResponse {
   // Set when the invitation made a new account. Somebody who already had one
   // keeps the session they're in.
   Session session = 1;
+<<<<<<< HEAD
 }
 
 message EnrollTOTPRequest {}
@@ -197,3 +210,6 @@ message FinishSSORequest {
 message FinishSSOResponse {
   Session session = 1;
 }
+=======
+}
+>>>>>>> origin/main

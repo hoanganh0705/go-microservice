@@ -1,9 +1,17 @@
 @identity = http://localhost:8081
 
+<<<<<<< HEAD
 ### Liveness
+=======
+### Liveness 
+>>>>>>> origin/main
 # @name healthz
 GET {{identity}}/healthz
 
 ### Readiness
 # @name readyz
+<<<<<<< HEAD
 GET {{identity}}/readyz
+=======
+GET {{identity}}/readyz
+>>>>>>> origin/main

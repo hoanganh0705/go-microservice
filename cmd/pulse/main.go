@@ -1,6 +1,11 @@
+<<<<<<< HEAD
 // Command pulse is a small tool for the people who run Pulse. pulse token signs an
 // internal token, for calling a service by hand. pulse totp prints the code that an
 // authenticator app would show right now.
+=======
+// Command pulse is a small tool for the people who run Pulse. Today it does one thing:
+// pulse token signs an internal token, for calling a service by hand.
+>>>>>>> origin/main
 package main
 
 import (
@@ -9,12 +14,18 @@ import (
 	"fmt"
 	"os"
 	"strings"
+<<<<<<< HEAD
 	"time"
 	"uuid"
 
 	"github.com/pquerna/otp/totp"
 
 	"github.com/dev-marker/pulse/internal/platform/authn"
+=======
+	"uuid"
+
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+>>>>>>> origin/main
 )
 
 func main() {
@@ -25,6 +36,7 @@ func main() {
 }
 
 func run(args []string) error {
+<<<<<<< HEAD
 	if len(args) == 2 && args[0] == "totp" {
 		code, err := totp.GenerateCode(args[1], time.Now())
 		if err != nil {
@@ -33,6 +45,8 @@ func run(args []string) error {
 		fmt.Println(code)
 		return nil
 	}
+=======
+>>>>>>> origin/main
 	if len(args) == 0 || args[0] != "token" {
 		return errors.New("usage: pulse token -tenant <organization id> [-sub <who>] [-can <permissions>]")
 	}

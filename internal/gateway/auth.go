@@ -7,8 +7,12 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+>>>>>>> origin/main
 )
 
 // cookieName is the session cookie's name. The __Host- prefix is a promise the
@@ -55,6 +59,7 @@ func publicAccount(s *identityv1.Session) account {
 // started answers a sign-up or a login: the token goes into the cookie, and
 // only into the cookie.
 func (a *API) started(w http.ResponseWriter, status int, s *identityv1.Session) {
+<<<<<<< HEAD
 	a.setCookie(w, s.GetToken(), sessionSeconds(s))
 	respond(w, status, publicAccount(s))
 }
@@ -64,6 +69,12 @@ func sessionSeconds(s *identityv1.Session) int {
 	return int(time.Until(s.GetExpiresAt().AsTime()).Round(time.Second).Seconds())
 }
 
+=======
+	a.setCookie(w, s.GetToken(), int(time.Until(s.GetExpiresAt().AsTime()).Round(time.Second).Seconds()))
+	respond(w, status, publicAccount(s))
+}
+
+>>>>>>> origin/main
 func (a *API) signUp(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Email        string `json:"email"`
@@ -107,6 +118,7 @@ func (a *API) logIn(w http.ResponseWriter, r *http.Request) {
 		a.fail(w, r, err)
 		return
 	}
+<<<<<<< HEAD
 	// The password was right, and this account has a second factor. No cookie
 	// yet: a 202, and the token that the code goes back with.
 	if res.GetSession() == nil {
@@ -166,6 +178,11 @@ func (a *API) confirmTOTP(w http.ResponseWriter, r *http.Request) {
 	respond(w, http.StatusOK, map[string]any{"recovery_codes": res.GetRecoveryCodes()})
 }
 
+=======
+	a.started(w, http.StatusOK, res.GetSession())
+}
+
+>>>>>>> origin/main
 // logOut ends the session on the server, and then tells the browser to forget the cookie.
 func (a *API) logOut(w http.ResponseWriter, r *http.Request) {
 	if cookie, err := r.Cookie(a.cookieName()); err == nil {
@@ -228,4 +245,8 @@ func (a *API) resetPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

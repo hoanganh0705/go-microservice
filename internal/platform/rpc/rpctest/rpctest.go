@@ -10,11 +10,18 @@ import (
 	"testing"
 	"uuid"
 
+<<<<<<< HEAD
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 
 	"github.com/dev-marker/pulse/internal/platform/authn"
 	"github.com/dev-marker/pulse/internal/platform/authz"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/reflect/protoregistry"
+>>>>>>> origin/main
 )
 
 // methods returns every RPC of a proto package. Every generated file registers

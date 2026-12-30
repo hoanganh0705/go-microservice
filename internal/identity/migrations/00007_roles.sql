@@ -40,4 +40,8 @@ ALTER TABLE members
     DROP CONSTRAINT members_role_fkey,
     DROP COLUMN role_id,
     ALTER COLUMN role SET NOT NULL;
+<<<<<<< HEAD
 DROP TABLE roles;
+=======
+DROP TABLE roles;
+>>>>>>> origin/main

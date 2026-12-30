@@ -21,4 +21,8 @@ func Open(ctx context.Context, url string) (*redis.Client, error) {
 		return nil, fmt.Errorf("redis: %w", err)
 	}
 	return client, nil
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

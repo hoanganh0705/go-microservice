@@ -6,8 +6,13 @@ import (
 	"slices"
 	"uuid"
 
+<<<<<<< HEAD
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
 	"github.com/dev-marker/pulse/internal/platform/authz"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+>>>>>>> origin/main
 )
 
 // A Role is a named set of permissions. A built-in role has no ID, because it
@@ -148,4 +153,8 @@ func roleToProto(r Role) *identityv1.Role {
 		role.Id = r.ID.String()
 	}
 	return role
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

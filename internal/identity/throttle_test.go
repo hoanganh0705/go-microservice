@@ -8,7 +8,11 @@ import (
 	"time"
 	"uuid"
 
+<<<<<<< HEAD
 	"github.com/dev-marker/pulse/internal/platform/redis/redistest"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/redis/redistest"
+>>>>>>> origin/main
 )
 
 // The counting is done by a real Redis: its transaction, and its clock.
@@ -64,4 +68,8 @@ func TestThrottleWithoutRedis(t *testing.T) {
 			t.Fatalf("without Redis: has to wait %s", wait)
 		}
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

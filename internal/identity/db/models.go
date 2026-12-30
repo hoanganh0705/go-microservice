@@ -46,11 +46,14 @@ type Organization struct {
 	CreatedAt time.Time
 }
 
+<<<<<<< HEAD
 type RecoveryCode struct {
 	CodeHash []byte
 	UserID   uuid.UUID
 }
 
+=======
+>>>>>>> origin/main
 type Role struct {
 	ID          uuid.UUID
 	TenantID    uuid.UUID
@@ -67,6 +70,7 @@ type Session struct {
 	ExpiresAt      time.Time
 }
 
+<<<<<<< HEAD
 type SsoConnection struct {
 	ID            uuid.UUID
 	TenantID      uuid.UUID
@@ -96,6 +100,8 @@ type TotpSecret struct {
 	CreatedAt   time.Time
 }
 
+=======
+>>>>>>> origin/main
 type User struct {
 	ID           uuid.UUID
 	Email        string

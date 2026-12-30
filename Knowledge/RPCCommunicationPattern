@@ -1,0 +1,166 @@
+# Four RPC Communication Patterns
+
+RPC (Remote Procedure Call) supports four main communication patterns. They describe how requests and responses flow between an RPC client and server.
+
+## 1. Unary RPC
+
+**One request → One response**
+
+The client sends a single request and waits for a single response.
+
+```protobuf
+service UserService {
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+}
+```
+
+**Example use cases:**
+- Get user information
+- Login / Register
+- Create an order
+- Update a profile
+
+**Flow:**
+
+```text
+Client                    Server
+  |                          |
+  |------ Request ---------->|
+  |                          |
+  |<----- Response ----------|
+  |                          |
+```
+
+This is the simplest and most commonly used RPC pattern. It is conceptually similar to a normal HTTP request-response cycle.
+
+## 2. Server Streaming RPC
+
+**One request → Multiple responses**
+
+The client sends one request, and the server sends back a stream of responses. The server can send multiple messages over the same RPC call.
+
+```protobuf
+service NotificationService {
+  rpc Subscribe(SubscribeRequest) returns (stream Notification);
+}
+```
+
+**Example use cases:**
+- Live notifications
+- Real-time stock price updates
+- Streaming logs
+- Tracking delivery status
+
+**Flow:**
+
+```text
+Client                    Server
+  |                          |
+  |------ Request ---------->|
+  |                          |
+  |<----- Response 1 --------|
+  |<----- Response 2 --------|
+  |<----- Response 3 --------|
+  |          ...             |
+  |<----- Response N --------|
+```
+
+The client keeps receiving messages until the server finishes the stream or the RPC is canceled.
+
+## 3. Client Streaming RPC
+
+**Multiple requests → One response**
+
+The client sends multiple messages to the server through a stream. After receiving all messages, the server processes them and returns one response.
+
+```protobuf
+service FileService {
+  rpc UploadFiles(stream FileChunk) returns (UploadResponse);
+}
+```
+
+**Example use cases:**
+- Uploading large files in chunks
+- Sending batches of telemetry data
+- Collecting multiple measurements
+- Bulk data ingestion
+
+**Flow:**
+
+```text
+Client                    Server
+  |                          |
+  |------ Request 1 -------->|
+  |------ Request 2 -------->|
+  |------ Request 3 -------->|
+  |          ...             |
+  |------ Request N -------->|
+  |                          |
+  |<----- Response ----------|
+```
+
+The client finishes sending messages, then the server returns the final response.
+
+## 4. Bidirectional Streaming RPC (Bi-directional Streaming)
+
+**Multiple requests ↔ Multiple responses**
+
+Both the client and server can independently send multiple messages through streams.
+
+They can send and receive messages simultaneously. Neither side needs to wait for the other side to finish sending all messages.
+
+```protobuf
+service ChatService {
+  rpc Chat(stream ChatMessage) returns (stream ChatMessage);
+}
+```
+
+**Example use cases:**
+- Real-time chat
+- Multiplayer games
+- Live collaboration
+- Real-time communication systems
+
+**Flow:**
+
+```text
+Client                    Server
+  |                          |
+  |------ Message 1 -------->|
+  |<----- Message 1 ---------|
+  |------ Message 2 -------->|
+  |------ Message 3 -------->|
+  |<----- Message 2 ---------|
+  |<----- Message 3 ---------|
+  |          ...             |
+```
+
+Both sides can send messages whenever they are ready.
+
+---
+
+## 5. Comparison
+
+| Pattern | Client sends | Server sends |
+|---|---|---|
+| Unary | 1 request | 1 response |
+| Server Streaming | 1 request | Multiple responses |
+| Client Streaming | Multiple requests | 1 response |
+| Bidirectional Streaming | Multiple requests | Multiple responses |
+
+## 6. Important Things to Remember
+
+- **Unary:** One request, one response.
+- **Server Streaming:** Client sends once; server responds many times.
+- **Client Streaming:** Client sends many times; server responds once.
+- **Bidirectional Streaming:** Both sides send multiple messages independently.
+
+### Learning Recommendation
+
+Start with **Unary RPC** before learning streaming patterns.
+
+Most ordinary backend operations, such as login, registration, fetching users, and creating orders, can use Unary RPC.
+
+Once you understand Unary RPC, the other three patterns become easier to understand.
+
+**For our Go microservices project:** Focus on Unary RPC first. We can explore streaming when we have a real use case for it.

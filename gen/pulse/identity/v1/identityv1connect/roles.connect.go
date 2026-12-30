@@ -8,7 +8,11 @@ import (
 	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
+<<<<<<< HEAD
 	v1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
+=======
+	v1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+>>>>>>> origin/main
 	http "net/http"
 	strings "strings"
 )

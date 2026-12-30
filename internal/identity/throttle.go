@@ -63,4 +63,8 @@ func (t *Throttle) Forgive(ctx context.Context, email string) {
 	if err := t.rdb.Del(ctx, emailKey(email)).Err(); err != nil {
 		t.log.WarnContext(ctx, "login throttle is off", "err", err)
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

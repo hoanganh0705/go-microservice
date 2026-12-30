@@ -20,4 +20,8 @@ DELETE FROM invitations WHERE tenant_id = $1 AND id = $2;
 -- name: UseInvitation :one
 DELETE FROM invitations
 WHERE tenant_id = $1 AND token_hash = $2 AND expires_at > now()
+<<<<<<< HEAD
 RETURNING email, role, role_id;
+=======
+RETURNING email, role, role_id;
+>>>>>>> origin/main

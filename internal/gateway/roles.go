@@ -4,8 +4,12 @@ import (
 	"net/http"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 
 	identityv1 "github.com/dev-marker/pulse/gen/pulse/identity/v1"
+=======
+	identityv1 "github.com/hoanganh0705/go-microservice/gen/pulse/identity/v1"
+>>>>>>> origin/main
 )
 
 // role is the public JSON for a role. A built-in role has no ID.
@@ -75,4 +79,8 @@ func (a *API) deleteRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

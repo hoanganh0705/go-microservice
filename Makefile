@@ -11,7 +11,11 @@ proto:
 	buf generate
 
 sqlc:
+<<<<<<< HEAD
 	sqlc generate
+=======
+	go tool sqlc generate
+>>>>>>> origin/main
 
 migrate:
 	go run ./cmd/migrate identity
@@ -29,4 +33,8 @@ test:
 	go test ./...
 
 test-race:
+<<<<<<< HEAD
 	go test -race ./...
+=======
+	go test -race ./...
+>>>>>>> origin/main

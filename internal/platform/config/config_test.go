@@ -45,6 +45,7 @@ func TestLoadNeeds(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "IDENTITY_URL") {
 		t.Fatalf("got %v, want an error about IDENTITY_URL", err)
 	}
+<<<<<<< HEAD
 	// The gateway signs internal tokens, and every service checks them.
 	_, err = Load("gateway", ":8080", prod, Signing)
 	if err == nil || !strings.Contains(err.Error(), "TOKEN_SIGNING_KEY") {
@@ -76,3 +77,6 @@ func TestDevRoles(t *testing.T) {
 		t.Fatalf("the migrations log in with %s", c.MigrateURL)
 	}
 }
+=======
+}
+>>>>>>> origin/main

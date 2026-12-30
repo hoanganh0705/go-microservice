@@ -6,10 +6,16 @@ import (
 	"io/fs"
 	"testing"
 
+<<<<<<< HEAD
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/dev-marker/pulse/internal/platform/config"
 	"github.com/dev-marker/pulse/internal/platform/postgres"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/config"
+	"github.com/hoanganh0705/go-microservice/internal/platform/postgres"
+	"github.com/jackc/pgx/v5/pgxpool"
+>>>>>>> origin/main
 )
 
 // Open returns a pool that is logged in as the service's app role, after applying its

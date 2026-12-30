@@ -9,9 +9,16 @@ import (
 	"os/signal"
 	"syscall"
 
+<<<<<<< HEAD
 	identity "github.com/dev-marker/pulse/internal/identity/migrations"
 	"github.com/dev-marker/pulse/internal/platform/config"
 	"github.com/dev-marker/pulse/internal/platform/postgres"
+=======
+	identity "github.com/hoanganh0705/go-microservice/internal/identity/migrations"
+	"github.com/hoanganh0705/go-microservice/internal/platform/config"
+	"github.com/hoanganh0705/go-microservice/internal/platform/postgres"
+	_ "github.com/jackc/pgx/v5/stdlib"
+>>>>>>> origin/main
 )
 
 // migrations is every service's schema, compiled into this one binary.

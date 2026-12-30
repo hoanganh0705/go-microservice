@@ -11,4 +11,8 @@ extend google.protobuf.MethodOptions {
   string requires = 50001;
   // True for an RPC that asks for no permission, on purpose.
   bool open = 50002;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

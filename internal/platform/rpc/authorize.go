@@ -8,10 +8,16 @@ import (
 	"slices"
 
 	"connectrpc.com/connect"
+<<<<<<< HEAD
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/dev-marker/pulse/internal/platform/authn"
 	"github.com/dev-marker/pulse/internal/platform/authz"
+=======
+	"github.com/hoanganh0705/go-microservice/internal/platform/authn"
+	"github.com/hoanganh0705/go-microservice/internal/platform/authz"
+	"google.golang.org/protobuf/reflect/protoreflect"
+>>>>>>> origin/main
 )
 
 // errNoRule is what a caller hears about an RPC we forgot to write a rule for.
@@ -40,4 +46,8 @@ func authorize(log *slog.Logger) connect.UnaryInterceptorFunc {
 				fmt.Errorf("this needs the permission %s", rule.Permission))
 		}
 	}
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main
