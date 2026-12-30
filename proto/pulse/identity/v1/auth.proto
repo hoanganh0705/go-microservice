@@ -1,0 +1,199 @@
+syntax = "proto3";
+
+package pulse.identity.v1;
+
+import "google/protobuf/timestamp.proto";
+import "pulse/authz/v1/options.proto";
+
+// Who somebody is, and which organization they're working in. The gateway is the
+// only caller: it turns these answers into cookies, and cookies into internal tokens.
+// Every call here is open, because these are the calls that come before a permission.
+service AuthService {
+  // SignUp creates a user, an organization and the membership between them, or none of the three.
+  rpc SignUp(SignUpRequest) returns (SignUpResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  // LogIn answers with a session, or, for somebody with a second factor, with a
+  // pending token that FinishLogIn turns into one.
+  rpc LogIn(LogInRequest) returns (LogInResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  rpc FinishLogIn(FinishLogInRequest) returns (FinishLogInResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  rpc LogOut(LogOutRequest) returns (LogOutResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  // LookupSession says whose session a token is. The gateway asks on every request.
+  rpc LookupSession(LookupSessionRequest) returns (LookupSessionResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  rpc VerifyEmail(VerifyEmailRequest) returns (VerifyEmailResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  // RequestPasswordReset answers the same for every email, with an account or without.
+  rpc RequestPasswordReset(RequestPasswordResetRequest) returns (RequestPasswordResetResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  // AcceptInvitation makes the caller a member of the organization that invited
+  // them. Somebody with no account gets one, and a session with it.
+  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  // EnrollTOTP makes a secret for the caller's authenticator app. It doesn't
+  // count until ConfirmTOTP has seen a first code from that app.
+  rpc EnrollTOTP(EnrollTOTPRequest) returns (EnrollTOTPResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  rpc ConfirmTOTP(ConfirmTOTPRequest) returns (ConfirmTOTPResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  // StartSSO returns the address at an organization's identity provider to send
+  // a browser to. FinishSSO is where the browser comes back.
+  rpc StartSSO(StartSSORequest) returns (StartSSOResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+  rpc FinishSSO(FinishSSORequest) returns (FinishSSOResponse) {
+    option (pulse.authz.v1.open) = true;
+  }
+}
+
+// A session is one login. The token is in here once, when the session is made.
+message Session {
+  string token = 1;
+  string user_id = 2;
+  string email = 3;
+  bool verified = 4;
+  string organization_id = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  // The user's role in that organization, and what the role lets them do.
+  string role = 7;
+  repeated string permissions = 8;
+}
+
+message SignUpRequest {
+  string email = 1;
+  string password = 2;
+  string organization_name = 3;
+  string organization_slug = 4;
+}
+
+message SignUpResponse {
+  Session session = 1;
+}
+
+message LogInRequest {
+  string email = 1;
+  string password = 2;
+  // One person can belong to several organizations, so a login says which one.
+  string organization_slug = 3;
+  // Where the request came from, as the gateway saw it. Failed logins are counted against it.
+  string client_address = 4;
+}
+
+message LogInResponse {
+  Session session = 1;
+  // Set instead of the session when the password was right and a code is needed.
+  // It's good for five minutes, and only for FinishLogIn.
+  string pending_token = 2;
+}
+
+message FinishLogInRequest {
+  string pending_token = 1;
+  // Six digits from the authenticator app, or one of the recovery codes.
+  string code = 2;
+  string client_address = 3;
+}
+
+message FinishLogInResponse {
+  Session session = 1;
+}
+
+message LogOutRequest {
+  string token = 1;
+}
+
+message LogOutResponse {}
+
+message LookupSessionRequest {
+  string token = 1;
+}
+
+message LookupSessionResponse {
+  Session session = 1;
+}
+
+message VerifyEmailRequest {
+  string token = 1;
+}
+
+message VerifyEmailResponse {}
+
+message RequestPasswordResetRequest {
+  string email = 1;
+}
+
+message RequestPasswordResetResponse {}
+
+message ResetPasswordRequest {
+  string token = 1;
+  string new_password = 2;
+}
+
+message ResetPasswordResponse {}
+
+message AcceptInvitationRequest {
+  // The link in the email names the organization, and carries the token.
+  string organization_slug = 1;
+  string token = 2;
+  // Only for somebody who has no account yet.
+  string password = 3;
+}
+
+message AcceptInvitationResponse {
+  // Set when the invitation made a new account. Somebody who already had one
+  // keeps the session they're in.
+  Session session = 1;
+}
+
+message EnrollTOTPRequest {}
+
+message EnrollTOTPResponse {
+  // The secret, for typing into an app by hand, and the same secret as an
+  // otpauth:// address, for a QR code.
+  string secret = 1;
+  string uri = 2;
+}
+
+message ConfirmTOTPRequest {
+  string code = 1;
+}
+
+message ConfirmTOTPResponse {
+  // Shown once, here. We keep their hashes.
+  repeated string recovery_codes = 1;
+}
+
+message StartSSORequest {
+  string organization_slug = 1;
+}
+
+message StartSSOResponse {
+  // Where the browser goes: the provider's login page, with our request in the query.
+  string redirect_url = 1;
+  // The gateway gives this to the browser in a cookie, and wants it back in FinishSSO.
+  string state = 2;
+}
+
+message FinishSSORequest {
+  // Both come back from the provider, in the query of our callback address.
+  string state = 1;
+  string code = 2;
+}
+
+message FinishSSOResponse {
+  Session session = 1;
+}

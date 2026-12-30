@@ -1,0 +1,76 @@
+@gateway = http://localhost:8080
+
+### Ada signs up, and Acme exists
+# @name ada
+POST {{gateway}}/v1/signup
+Content-Type: application/json
+
+{
+  "email": "ada@acme.test",
+  "password": "correct-horse-battery",
+  "organization": "Acme Inc",
+  "slug": "acme"
+}
+
+### Ada asks for a second factor
+# @name enroll
+POST {{gateway}}/v1/two-factor
+Cookie: {{ada.response.headers.set-cookie}}
+
+### Ada logs in
+# @name login
+POST {{gateway}}/v1/login
+Content-Type: application/json
+
+{ "email": "ada@acme.test", "password": "correct-horse-battery", "organization": "acme" }
+
+### Acme connects its identity provider
+# @name sso
+PUT {{gateway}}/v1/sso
+Cookie: {{ada.response.headers.set-cookie}}
+Content-Type: application/json
+
+{
+  "issuer": "http://localhost:5556/dex",
+  "client_id": "pulse",
+  "client_secret": "pulse-dev-secret",
+  "default_role": "member"
+}
+
+### Who's on Ada's team?
+# @name members
+GET {{gateway}}/v1/members
+Cookie: {{ada.response.headers.set-cookie}}
+
+### Grace asks for a password of her own
+# @name forgot
+POST {{gateway}}/v1/password-reset
+Content-Type: application/json
+
+{ "email": "grace@acme.test" }
+
+### Grace logs in with that password
+# @name grace
+POST {{gateway}}/v1/login
+Content-Type: application/json
+
+{ "email": "grace@acme.test", "password": "a-password-of-her-own", "organization": "acme" }
+
+### Is Grace still logged in?
+# @name graceMe
+GET {{gateway}}/v1/me
+Cookie: {{grace.response.headers.set-cookie}}
+
+### Acme requires single sign-on
+# @name enforce
+PUT {{gateway}}/v1/sso
+Cookie: {{ada.response.headers.set-cookie}}
+Content-Type: application/json
+
+{
+  "issuer": "http://localhost:5556/dex",
+  "client_id": "pulse",
+  "client_secret": "pulse-dev-secret",
+  "default_role": "member",
+  "enforced": true
+}

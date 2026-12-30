@@ -1,0 +1,120 @@
+// Package config reads a service's settings from its environment, once, at startup.
+package config
+
+import (
+	"errors"
+	"fmt"
+	"log/slog"
+	"slices"
+	"time"
+)
+
+// Config is everything a Pulse service reads from its environment.
+type Config struct {
+	Service         string // identity, monitor, billing
+	Env             string // dev or prod
+	HTTPAddr        string
+	DatabaseURL     string
+	MigrateURL      string
+	IdentityURL     string
+	SigningKey      string // the gateway's private key, for internal tokens
+	JWKSURL         string // where the gateway publishes the public half
+	RedisURL        string
+	SMTPAddr        string // the mail server, as host:port
+	MailFrom        string // the address our email comes from
+	PublicURL       string // where the world reaches the gateway: links in emails start with it
+	LogLevel        slog.Level
+	ShutdownTimeout time.Duration
+}
+
+// A Need is something a service can't start without in prod.
+type Need int
+
+const (
+	Database Need = iota // its own Postgres database
+	Migrate              // the same database, as the role that owns its tables
+	Identity             // the identity service
+	Signing              // the private key that signs internal tokens
+	JWKS                 // the gateway's public keys, to check those tokens
+	Redis                // counters that every copy of a service shares
+	Mail                 // a mail server, a sender, and the public address for links
+)
+
+// Load reads one service's config through getenv. On a laptop everything has a default,
+// and in prod what the service needs must be set.
+func Load(service, addr string, getenv func(string) string, needs ...Need) (Config, error) {
+	c := Config{
+		Service:     service,
+		Env:         or(getenv("PULSE_ENV"), "dev"),
+		HTTPAddr:    or(getenv("HTTP_ADDR"), addr),
+		DatabaseURL: getenv("DATABASE_URL"),
+		MigrateURL:  getenv("MIGRATE_URL"),
+		IdentityURL: getenv("IDENTITY_URL"),
+		SigningKey:  getenv("TOKEN_SIGNING_KEY"),
+		JWKSURL:     getenv("JWKS_URL"),
+		RedisURL:    getenv("REDIS_URL"),
+		SMTPAddr:    getenv("SMTP_ADDR"),
+		MailFrom:    getenv("MAIL_FROM"),
+		PublicURL:   getenv("PUBLIC_URL"),
+	}
+	var errs []error
+	if err := c.LogLevel.UnmarshalText([]byte(or(getenv("LOG_LEVEL"), "info"))); err != nil {
+		errs = append(errs, fmt.Errorf("LOG_LEVEL: %w", err))
+	}
+	d, err := time.ParseDuration(or(getenv("SHUTDOWN_TIMEOUT"), "10s"))
+	if err != nil {
+		errs = append(errs, fmt.Errorf("SHUTDOWN_TIMEOUT: %w", err))
+	}
+	c.ShutdownTimeout = d
+	switch c.Env {
+	case "dev":
+		c.DatabaseURL = or(c.DatabaseURL, devURL(service, "app"))
+		c.MigrateURL = or(c.MigrateURL, devURL(service, "owner"))
+		c.IdentityURL = or(c.IdentityURL, "http://localhost:8081")
+		c.JWKSURL = or(c.JWKSURL, "http://localhost:8080/.well-known/jwks.json")
+		c.RedisURL = or(c.RedisURL, "redis://localhost:6379")
+		c.SMTPAddr = or(c.SMTPAddr, "localhost:1025")
+		c.MailFrom = or(c.MailFrom, "hello@pulse.test")
+		c.PublicURL = or(c.PublicURL, "http://localhost:8080")
+	case "prod":
+		if c.DatabaseURL == "" && slices.Contains(needs, Database) {
+			errs = append(errs, errors.New("DATABASE_URL is required in prod"))
+		}
+		if c.MigrateURL == "" && slices.Contains(needs, Migrate) {
+			errs = append(errs, errors.New("MIGRATE_URL is required in prod"))
+		}
+		if c.IdentityURL == "" && slices.Contains(needs, Identity) {
+			errs = append(errs, errors.New("IDENTITY_URL is required in prod"))
+		}
+		if c.SigningKey == "" && slices.Contains(needs, Signing) {
+			errs = append(errs, errors.New("TOKEN_SIGNING_KEY is required in prod"))
+		}
+		if c.JWKSURL == "" && slices.Contains(needs, JWKS) {
+			errs = append(errs, errors.New("JWKS_URL is required in prod"))
+		}
+		if c.RedisURL == "" && slices.Contains(needs, Redis) {
+			errs = append(errs, errors.New("REDIS_URL is required in prod"))
+		}
+		if slices.Contains(needs, Mail) && (c.SMTPAddr == "" || c.MailFrom == "" || c.PublicURL == "") {
+			errs = append(errs, errors.New("SMTP_ADDR, MAIL_FROM and PUBLIC_URL are required in prod"))
+		}
+	default:
+		errs = append(errs, fmt.Errorf("PULSE_ENV: %q is not dev or prod", c.Env))
+	}
+	return c, errors.Join(errs...)
+}
+
+// devURL is a service's database in the Compose Postgres, as one of its two roles.
+// On a laptop, a role's password is its name.
+func devURL(service, role string) string {
+	name := service + "_" + role
+	return "postgres://" + name + ":" + name + "@localhost:5432/" + service
+}
+
+// or returns v, or def when v is empty.
+func or(v, def string) string {
+	if v == "" {
+		return def
+	}
+	return v
+}

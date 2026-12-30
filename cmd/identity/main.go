@@ -1,0 +1,67 @@
+// Command identity is Pulse's identity service: users, organizations, and who may do what.
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/dev-marker/pulse/internal/identity"
+	"github.com/dev-marker/pulse/internal/identity/password"
+	"github.com/dev-marker/pulse/internal/platform/authn"
+	"github.com/dev-marker/pulse/internal/platform/config"
+	"github.com/dev-marker/pulse/internal/platform/logs"
+	"github.com/dev-marker/pulse/internal/platform/postgres"
+	"github.com/dev-marker/pulse/internal/platform/redis"
+	"github.com/dev-marker/pulse/internal/platform/rpc"
+	"github.com/dev-marker/pulse/internal/platform/server"
+)
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "identity:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	cfg, err := config.Load("identity", ":8081", os.Getenv,
+		config.Database, config.JWKS, config.Redis, config.Mail)
+	if err != nil {
+		return err
+	}
+	log := logs.New(os.Stdout, cfg.Service, cfg.LogLevel)
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	db, err := postgres.Open(ctx, cfg.DatabaseURL, cfg.Service)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	rdb, err := redis.Open(ctx, cfg.RedisURL)
+	if err != nil {
+		return err
+	}
+	defer rdb.Close()
+
+	srv := server.New(log)
+	srv.AddCheck("postgres", db.Ping)
+	store := identity.NewPostgresStore(db)
+	// Four hashes at once is 256 MiB at most, however many people log in.
+	hasher := password.New(password.Default, 4)
+	mailer := identity.NewSMTPMailer(cfg.SMTPAddr, cfg.MailFrom)
+	limits := identity.NewThrottle(rdb, log)
+	stash := identity.NewStash(rdb)
+	auth := identity.NewAuthHandler(store, hasher, limits, stash, mailer, log, cfg.PublicURL)
+	tokens := authn.NewVerifier(authn.NewRemote(cfg.JWKSURL, log))
+	members := identity.NewMemberHandler(store, mailer, log, cfg.PublicURL)
+	roles := identity.NewRoleHandler(store)
+	sso := identity.NewSSOHandler(auth, cfg.Env == "dev")
+	identity.Mount(srv, store, members, roles, auth, sso, rpc.HandlerOptions(log, tokens))
+	return srv.Run(ctx, cfg.HTTPAddr, cfg.ShutdownTimeout)
+}
